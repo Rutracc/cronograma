@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cronograma">
+<meta name="theme-color" content="#1f3a93">
+<title>Cronograma CPM/RJ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: focado e encorajador, como um caderno de estudante disciplinado
+   IDEA: o caderno de planejamento com régua de 30 dias e caneta vermelha de correção
+   PICTURE: o dia de hoje em destaque, com os 3 blocos de 1 hora e um anel de progresso
+   COLOUR and TYPE: azul-cobalto dominante, papel branco, vermelho de caneta como acento; Barlow Condensed + Source Sans 3
+   LAYOUT: faixa azul com título e anel; régua de dias rolável; dia aberto; progresso por matéria */
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f8fb,#0e1424);--paper:light-dark(#ffffff,#161e33);--ink:light-dark(#141a2b,#e8ecf6);--mute:light-dark(#5b6479,#9aa5be);
+--line:light-dark(#e2e6ef,#26304a);--blue:light-dark(#1f3a93,#2b4bb5);--blue2:light-dark(#e8edfb,#1c2747);--red:light-dark(#d9432b,#ff7a5f);
+--c:light-dark(#2e8b57,#5cc98b);--p:light-dark(#2f5fd0,#7aa2ff);--h:light-dark(#c06a12,#f0a54a);--g:light-dark(#0f8a8a,#4fd0cf);--r:light-dark(#7b4bc4,#b591f2);
+--done:light-dark(#e6f4ea,#173326);--doing:light-dark(#fff6d6,#3a3214)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Barlow Condensed",system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto}
+.band{padding:clamp(22px,4vw,44px) max(5vw,16px)}
+header.band{background:var(--blue);color:#fff;padding-bottom:28px;padding-top:max(clamp(22px,4vw,44px),calc(env(safe-area-inset-top) + 12px));padding-left:max(5vw,16px,env(safe-area-inset-left));padding-right:max(5vw,16px,env(safe-area-inset-right))}
+.tabbar{display:none}
+body{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+h1{font-size:clamp(32px,5vw,48px);text-wrap:balance}
+.sub{opacity:.85;margin:6px 0 0}
+.ring{position:relative;width:118px;height:118px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .n{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:13px;line-height:1.1}
+.ring .n b{display:block;font-family:"Barlow Condensed";font-size:34px}
+.ruler{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px 2px 6px;scrollbar-width:thin}
+.day{flex:none;scroll-snap-align:start;width:48px;height:58px;border-radius:10px;border:2px solid rgba(255,255,255,.35);background:transparent;color:#fff;display:grid;place-items:center;align-content:center;gap:2px;padding:0}
+.day small{font-size:11px;opacity:.8}.day b{font-family:"Barlow Condensed";font-size:22px;line-height:1}
+.day i{display:flex;gap:2px}.day i span{width:8px;height:4px;border-radius:2px;background:rgba(255,255,255,.3)}
+.day i span.f{background:#7ee2a8}.day i span.e{background:#ffd54a}
+.day[aria-current=true]{background:#fff;color:var(--blue);border-color:#fff}
+.day[aria-current=true] i span{background:#cfd6ea}.day[aria-current=true] i span.f{background:#2e8b57}.day[aria-current=true] i span.e{background:#e0a800}
+.day.ok{border-color:#7ee2a8}
+.tabs{display:flex;gap:8px;margin:0 0 18px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:9px 18px;min-height:44px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:start}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px}
+.dhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+h2{font-size:32px}
+.nav{display:flex;gap:6px}
+.nav button,.ghost{border:1px solid var(--line);background:transparent;border-radius:10px;min-width:44px;min-height:44px;padding:0 12px}
+.block{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;padding:16px 0;border-top:1px solid var(--line)}
+.block:first-of-type{border-top:0}
+.hr{font-family:"Barlow Condensed";font-size:28px;color:var(--mute);line-height:1}
+.hr small{display:block;font-family:"Source Sans 3";font-size:12px}
+.pill{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;color:#fff;background:var(--k)}
+.topic{margin:6px 0 10px;font-size:17px}
+.block.f .topic{text-decoration:line-through;color:var(--mute)}
+.block.f{background:linear-gradient(90deg,var(--done),transparent 70%)}
+.block.e{background:linear-gradient(90deg,var(--doing),transparent 70%)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;background:transparent;padding:8px 12px;min-height:40px;font-size:14px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true][data-s=a]{background:var(--line);font-weight:700}
+.seg button[aria-pressed=true][data-s=e]{background:#ffd54a;color:#3a2e00;font-weight:700}
+.seg button[aria-pressed=true][data-s=f]{background:var(--c);color:#fff;font-weight:700}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;color:var(--red)}
+.subj{display:grid;gap:14px}
+.srow .lab{display:flex;justify-content:space-between;font-size:15px;gap:8px}
+.srow .lab span:last-child{color:var(--mute);white-space:nowrap}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--k);border-radius:5px;transition:width .4s}
+.tip{margin-top:18px;padding:14px;border-radius:12px;background:var(--blue2);font-size:15px}
+.save{font-size:13px;color:var(--mute);margin-top:14px}
+.list h3{font-family:"Barlow Condensed";font-size:24px;margin:22px 0 8px;display:flex;gap:10px;align-items:center}
+.list h3:first-child{margin-top:0}
+.li{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.li .d{font-weight:700;color:var(--mute);font-size:14px}
+.li.f .t{text-decoration:line-through;color:var(--mute)}
+.chip{border:1px solid var(--line);border-radius:999px;padding:4px 12px;background:transparent;font-size:13px;min-height:36px;white-space:nowrap}
+.chip.f{background:var(--c);border-color:var(--c);color:#fff}.chip.e{background:#ffd54a;border-color:#ffd54a;color:#3a2e00}
+.search{width:100%;font-size:16px;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);margin-bottom:10px}
+.confirm{display:none;gap:8px;align-items:center;flex-wrap:wrap}.confirm.on{display:flex}
+.danger{background:var(--red);color:#fff;border:0;border-radius:10px;min-height:44px;padding:0 14px}
+[hidden]{display:none!important}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){header.band{position:sticky;top:0;z-index:5;padding-bottom:10px}header h1{font-size:28px}.sub{display:none}.ruler{padding-top:12px}main.band{padding:16px 14px calc(96px + env(safe-area-inset-bottom))}.tabs{display:none}.card{border-radius:14px;padding:16px}
+.tabbar{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:0;right:0;bottom:0;z-index:6;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.tabbar button{border:0;background:transparent;display:grid;justify-items:center;gap:2px;font-size:12px;min-height:50px;color:var(--mute)}
+.tabbar button svg{width:24px;height:24px}
+.tabbar button[aria-pressed=true]{color:var(--blue)}
+:root[data-theme=dark] .tabbar button[aria-pressed=true]{color:#7aa2ff}
+.grid.m-day aside,.grid.m-sub aside{display:none}.grid.m-prog>section{display:none}
+.top{grid-template-columns:minmax(0,1fr) auto}.ring{width:92px;height:92px}.ring .n b{font-size:26px}.block{grid-template-columns:48px minmax(0,1fr)}.hr{font-size:22px}.li{grid-template-columns:52px minmax(0,1fr)}.li .chip{grid-column:2;justify-self:start}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>Cronograma de estudos – 30 dias</h1>
+    <p class="sub">Prova do 9º ano · Colégio da Polícia Militar do RJ · 3 horas por dia · Português, Ciências, História e Geografia</p>
+   </div>
+   <div class="ring" aria-label="Progresso geral">
+    <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="10"/><circle id="arc" cx="50" cy="50" r="42" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 264"/></svg>
+    <div class="n"><div><b id="pct">0%</b><span id="hrs">0 de 90 h</span></div></div>
+   </div>
+  </div>
+  <nav class="ruler" id="ruler" aria-label="Dias"></nav>
+ </div>
+</header>
+
+<main class="band">
+ <div class="wrap">
+  <div class="tabs" role="group" aria-label="Visualização">
+   <button id="tDay" aria-pressed="true">Por dia</button>
+   <button id="tSub" aria-pressed="false">Por matéria</button>
+  </div>
+
+  <div class="grid m-day">
+   <section class="card">
+    <div id="vDay">
+     <div class="dhead">
+      <h2 id="dTitle">Dia 1</h2>
+      <div class="nav"><button id="prev" aria-label="Dia anterior">‹</button><button id="next" aria-label="Próximo dia">›</button></div>
+     </div>
+     <div id="blocks"></div>
+    </div>
+    <div id="vSub" class="list" hidden>
+     <input class="search" id="q" type="search" placeholder="Buscar assunto (ex.: verbos, biomas)">
+     <div id="list"></div>
+    </div>
+   </section>
+
+   <aside class="card">
+    <h2 style="font-size:26px;margin-bottom:14px">Progresso por matéria</h2>
+    <div class="subj" id="subj"></div>
+    <div class="tip"><b>Dica:</b> reserve os últimos 10 minutos de cada hora para resolver questões de provas anteriores sobre o assunto do bloco.</div>
+    <div class="save" id="save">Carregando seu progresso…</div>
+    <div style="margin-top:14px">
+     <button class="ghost" id="reset">Recomeçar do zero</button>
+     <div class="confirm" id="confirm"><span>Apagar todo o progresso?</span><button class="danger" id="yes">Sim, apagar</button><button class="ghost" id="no">Cancelar</button></div>
+    </div>
+   </aside>
+  </div>
+ </div>
+</main>
+
+<nav class="tabbar" aria-label="Seções">
+ <button data-tab="day" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Hoje</button>
+ <button data-tab="sub" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1.2"/><circle cx="4" cy="12" r="1.2"/><circle cx="4" cy="18" r="1.2"/></svg>Matérias</button>
+ <button data-tab="prog" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progresso</button>
+</nav>
+<script>
+{
+const DATA=[[1, "c", "Sistema Solar, modelos de sistema solar e instrumentos de observação celeste"], [1, "p", "Compreensão e interpretação de textos"], [1, "h", "Revoluções Inglesas: monarquia e Parlamento, Revolução Puritana, Restauração, Revolução Gloriosa"], [2, "c", "Movimentos da Terra, fases da Lua e leis da gravitação"], [2, "p", "Tipos e gêneros textuais"], [2, "g", "Povos e países no mundo atual; composição dos Estados e geopolítica no espaço mundial"], [3, "c", "Método científico; características e níveis de organização dos seres vivos"], [3, "p", "Fonemas, letras e sílaba"], [3, "h", "Iluminismo: precursores, filósofos, enciclopedismo, liberalismo econômico, despotismo esclarecido"], [4, "c", "Camadas da Terra, placas tectônicas e fenômenos naturais (vulcões, terremotos, tsunamis)"], [4, "c", "Tipos de rochas e fósseis"], [4, "g", "Populações americanas e africanas; deslocamentos populacionais na América e na África"], [5, "c", "Hidrosfera e atmosfera; camada de ozônio e efeito estufa"], [5, "p", "Classificação quanto à sílaba tônica e ao número de sílabas"], [5, "h", "Revolução Industrial: origens, pioneirismo inglês, produção industrial, novas relações de trabalho e revoltas"], [6, "c", "Clima e tempo; fatores interferentes no clima; instrumentos de medição meteorológica"], [6, "p", "Substantivos"], [6, "g", "Aspectos naturais dos continentes americano e africano"], [7, "c", "Circulação atmosférica (convecção, pressão, nuvens), efeito Coriolis e circulação oceânica"], [7, "p", "Adjetivos e artigos"], [7, "h", "Revolução Francesa: França de Luís XVI, Estados Gerais, Assembleia, Convenção, Diretório e Era Napoleônica"], [8, "c", "Classificação dos materiais e métodos de separação"], [8, "c", "Transformações físicas e reações químicas"], [8, "g", "Recursos hídricos e exploração dos recursos naturais na América e na África"], [9, "c", "Modelos atômicos"], [9, "p", "Numerais e interjeições"], [9, "h", "Ideias iluministas no Brasil (Conjurações Mineira e Baiana) e Independência dos EUA"], [10, "c", "Água (ciclo e seres vivos), tratamento de água e esgoto, saneamento básico"], [10, "p", "Pronomes"], [10, "g", "Impactos socioambientais na América e na África"], [11, "c", "Tecidos do corpo humano (epitelial, conjuntivo, ósseo, sanguíneo, muscular, nervoso)"], [11, "p", "Verbos (parte 1): conjugações, tempos e modos"], [11, "h", "América Latina: lutas pela emancipação política e pan-americanismo"], [12, "c", "Sistemas digestório e respiratório"], [12, "c", "Sistemas circulatório e urinário"], [12, "g", "América e África: espaço geográfico rural e urbano"], [13, "c", "Sistema locomotor (muscular e esquelético) e sistema endócrino"], [13, "p", "Verbos (parte 2): locuções, vozes verbais e exercícios"], [13, "h", "Brasil: vinda da Família Real, sociedade colonial e emancipação política"], [14, "c", "Sistema nervoso (SNC e SNP) e sentidos do corpo humano"], [14, "p", "Advérbios"], [14, "g", "Revolução técnico-científico-informacional na América e na África"], [15, "c", "Defesas do corpo, vacinas e vírus"], [15, "p", "Preposições"], [15, "h", "Brasil Império: Primeiro Reinado e Período Regencial (política, economia e rebeliões)"], [16, "c", "Reprodução dos seres vivos (divisão simples, brotamento, partenogênese, fecundação externa e interna)"], [16, "c", "Fases da vida humana e sistema genital (masculino e feminino)"], [16, "g", "Geopolítica da América e da África; América e África na Nova Ordem Mundial"], [17, "c", "Fecundação, gestação e parto; métodos contraceptivos; IST"], [17, "p", "Conjunções"], [17, "h", "Brasil Império: Segundo Reinado e a crise do Império (política externa)"], [18, "c", "Classificação dos seres vivos; Reinos Monera e Protista"], [18, "p", "Frase, oração e período"], [18, "g", "Regionalização e aspectos socioeconômicos do continente americano"], [19, "c", "Reinos Fungi e Animalia"], [19, "p", "Sujeito e predicado"], [19, "h", "Europa no século XIX: liberalismo, ideologias proletárias, nacionalismo e movimento operário"], [20, "c", "Reino Plantae (briófitas, pteridófitas, gimnospermas, angiospermas) e reprodução das plantas"], [20, "c", "Fotossíntese e respiração celular"], [20, "g", "A questão das identidades culturais na América"], [21, "c", "Ecossistemas; habitat e nicho ecológico; alimentação dos seres vivos"], [21, "p", "Termos essenciais da oração"], [21, "h", "Unificação da Itália e da Alemanha; Imperialismo na África e na Ásia"], [22, "c", "Interações ecológicas; cadeias e teias alimentares"], [22, "p", "Termos integrantes da oração"], [22, "g", "Aspectos socioeconômicos e culturais do continente africano"], [23, "c", "Ciclos do nitrogênio, do oxigênio e do carbono"], [23, "p", "Termos acessórios da oração"], [23, "h", "A América no século XIX: Estados Unidos e América Latina"], [24, "c", "Biomas e distribuição das espécies na Terra"], [24, "c", "Força, Leis de Newton e máquinas simples"], [24, "g", "Polos (Ártico e Antártida)"], [25, "c", "Equilíbrio térmico, escalas termométricas e propagação do calor"], [25, "p", "Funções do “que”"], [25, "c", "Combustíveis e máquinas térmicas; energia mecânica, térmica e química"], [26, "c", "Cargas e circuitos elétricos; energia elétrica e conservação de energia"], [26, "p", "Interpretação de textos: prática com questões de provas anteriores"], [26, "c", "Transformações em energia elétrica e formas de obtenção (hidrelétrica, eólica, termelétrica, solar, nuclear)"], [27, "p", "Revisão: classes de palavras e análise sintática (refaça os exercícios que errou)"], [27, "h", "Revisão: Temas 1 a 4 (linha do tempo e resumos)"], [27, "g", "Revisão: América, África e Polos (mapas e resumos)"], [28, "c", "Revisão: corpo humano, saúde e reprodução"], [28, "c", "Revisão: Terra, astronomia, clima, ecologia e seres vivos"], [28, "c", "Revisão: química (materiais, reações, átomos) e física (força, calor, energia)"], [29, "r", "Simulado completo (Português, Ciências, História e Geografia) – 1ª parte"], [29, "r", "Simulado completo – 2ª parte"], [29, "r", "Simulado completo – 3ª parte"], [30, "r", "Correção do simulado e anotação dos erros"], [30, "r", "Revisão dos pontos fracos apontados pelo simulado"], [30, "r", "Revisão final leve dos resumos (sem conteúdo novo)"]]
+;
+const SUB={c:"Ciências",p:"Português",h:"História",g:"Geografia",r:"Revisão e simulado"};
+const ST={a:"A fazer",e:"Em andamento",f:"Feito"};
+const DEFAULT={0:"f",1:"f",2:"f",3:"f"};
+const LS="cpmrj-cronograma-v1";
+let status={},cur=1,view="day",dbRef=null,writing=false,pending=false,timer=null,tLeft=0,tIdx=-1;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const st=i=>status[i]||"a";
+const clean=o=>{const r={};if(o&&typeof o==="object")for(const k in o){const n=+k;if(Number.isInteger(n)&&n>=0&&n<DATA.length&&(o[k]==="f"||o[k]==="e"))r[n]=o[k]}return r};
+
+function firstOpenDay(){for(let d=1;d<=30;d++){if(DATA.some((x,i)=>x[0]===d&&st(i)!=="f"))return d}return 30}
+
+function renderRuler(){
+ $("ruler").innerHTML=Array.from({length:30},(_,k)=>{const d=k+1;const idx=DATA.map((x,i)=>x[0]===d?i:-1).filter(i=>i>=0);
+  const ok=idx.every(i=>st(i)==="f");
+  return `<button class="day${ok?" ok":""}" data-d="${d}" aria-current="${d===cur}" aria-label="Dia ${d}"><small>dia</small><b>${d}</b><i>${idx.map(i=>`<span class="${st(i)}"></span>`).join("")}</i></button>`}).join("");
+}
+function renderDay(){
+ $("dTitle").textContent="Dia "+cur;
+ const idx=DATA.map((x,i)=>x[0]===cur?i:-1).filter(i=>i>=0);
+ $("blocks").innerHTML=idx.map((i,n)=>{const [d,s,t]=DATA[i];const v=st(i);
+  return `<div class="block ${v}"><div class="hr">${n+1}ª<small>hora</small></div><div>
+  <span class="pill" style="--k:var(--${s})">${esc(SUB[s])}</span><p class="topic">${esc(t)}</p>
+  <div class="acts"><div class="seg" role="group" aria-label="Status">${Object.keys(ST).map(k=>`<button data-i="${i}" data-s="${k}" aria-pressed="${v===k}">${ST[k]}</button>`).join("")}</div>
+  <button class="ghost" data-timer="${i}">${tIdx===i?"Parar":"Cronômetro 60 min"}</button>${tIdx===i?`<span class="timer" id="tv"></span>`:""}</div></div></div>`}).join("");
+ showTime();
+}
+function renderList(){
+ const q=$("q").value.trim().toLowerCase();
+ $("list").innerHTML=Object.keys(SUB).map(s=>{const rows=DATA.map((x,i)=>[x,i]).filter(([x])=>x[1]===s&&(!q||x[2].toLowerCase().includes(q)));
+  if(!rows.length)return"";
+  return `<h3><span class="pill" style="--k:var(--${s})">${esc(SUB[s])}</span></h3>`+rows.map(([x,i])=>{const v=st(i);
+   return `<div class="li ${v}"><span class="d">Dia ${x[0]}</span><span class="t">${esc(x[2])}</span><button class="chip ${v}" data-cycle="${i}" aria-label="Mudar status">${ST[v]}</button></div>`}).join("")}).join("")||`<p style="color:var(--mute)">Nenhum assunto encontrado.</p>`;
+}
+function renderStats(){
+ const done=DATA.filter((_,i)=>st(i)==="f").length;const p=Math.round(done/DATA.length*100);
+ $("pct").textContent=p+"%";$("hrs").textContent=done+" de "+DATA.length+" h";
+ $("arc").setAttribute("stroke-dasharray",(264*done/DATA.length).toFixed(1)+" 264");
+ $("subj").innerHTML=Object.keys(SUB).map(s=>{const all=DATA.filter(x=>x[1]===s).length;const f=DATA.filter((x,i)=>x[1]===s&&st(i)==="f").length;
+  return `<div class="srow" style="--k:var(--${s})"><div class="lab"><span>${esc(SUB[s])}</span><span>${f} de ${all} h</span></div><div class="bar"><i style="width:${f/all*100}%"></i></div></div>`}).join("");
+}
+function render(){renderRuler();renderStats();if(view==="day")renderDay();else renderList()}
+
+function setStatus(i,v){if(v==="a")delete status[i];else status[i]=v;render();save()}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(status))}catch(e){}}
+async function save(){
+ saveLocal();
+ if(!dbRef){$("save").textContent="Progresso salvo neste navegador.";return}
+ if(writing){pending=true;return}
+ writing=true;$("save").textContent="Salvando…";
+ try{await dbRef.set({status:{...status},atualizado:new Date().toISOString()});$("save").textContent="Progresso salvo na sua conta.";}
+ catch(e){$("save").textContent="Não foi possível salvar na conta; salvo neste navegador."}
+ writing=false;if(pending){pending=false;save()}
+}
+
+function showTime(){const el=$("tv");if(!el)return;const m=Math.floor(tLeft/60),s=tLeft%60;el.textContent=m+":"+String(s).padStart(2,"0")}
+function toggleTimer(i){
+ clearInterval(timer);
+ if(tIdx===i){tIdx=-1;renderDay();return}
+ tIdx=i;tLeft=3600;if(st(i)==="a")setStatus(i,"e");else renderDay();
+ timer=setInterval(()=>{tLeft--;if(tLeft<=0){clearInterval(timer);const k=tIdx;tIdx=-1;setStatus(k,"f");return}showTime()},1000);
+}
+function go(d){cur=Math.min(30,Math.max(1,d));render();const b=document.querySelector(`.day[data-d="${cur}"]`);if(b)b.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"})}
+
+$("ruler").addEventListener("click",e=>{const b=e.target.closest(".day");if(b){if(view!=="day")setView("day");go(+b.dataset.d)}});
+$("ruler").addEventListener("keydown",e=>{if(e.key==="ArrowRight")go(cur+1);if(e.key==="ArrowLeft")go(cur-1)});
+$("prev").onclick=()=>go(cur-1);$("next").onclick=()=>go(cur+1);
+$("blocks").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b)return setStatus(+b.dataset.i,b.dataset.s);const t=e.target.closest("[data-timer]");if(t)toggleTimer(+t.dataset.timer)});
+$("list").addEventListener("click",e=>{const b=e.target.closest("[data-cycle]");if(!b)return;const i=+b.dataset.cycle;setStatus(i,{a:"e",e:"f",f:"a"}[st(i)])});
+$("q").addEventListener("input",renderList);
+let mtab="day";function setTab(m){mtab=m;document.querySelector(".grid").className="grid m-"+m;document.querySelectorAll(".tabbar button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.tab===m));if(m!=="prog")setView(m);window.scrollTo({top:0})}
+document.querySelector(".tabbar").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)setTab(b.dataset.tab)});
+function setView(v){view=v;if(mtab!=="prog"&&mtab!==v){mtab=v;document.querySelector(".grid").className="grid m-"+v;document.querySelectorAll(".tabbar button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.tab===v))}$("tDay").setAttribute("aria-pressed",v==="day");$("tSub").setAttribute("aria-pressed",v==="sub");$("vDay").hidden=v!=="day";$("vSub").hidden=v!=="sub";render()}
+$("tDay").onclick=()=>setView("day");$("tSub").onclick=()=>setView("sub");
+$("reset").onclick=()=>{$("reset").hidden=true;$("confirm").classList.add("on")};
+$("no").onclick=()=>{$("reset").hidden=false;$("confirm").classList.remove("on")};
+$("yes").onclick=()=>{status={};clearInterval(timer);tIdx=-1;$("no").onclick();cur=1;render();save()};
+
+let local=null;try{local=JSON.parse(localStorage.getItem(LS)||"null")}catch(e){}
+status=local?clean(local):{...DEFAULT};cur=firstOpenDay();render();
+$("save").textContent=local?"Progresso salvo neste navegador.":"Seu progresso será salvo quando você marcar algo.";
+setTimeout(()=>{const b=document.querySelector(`.day[data-d="${cur}"]`);if(b)b.scrollIntoView({block:"nearest",inline:"center"})},50);
+
+(async()=>{
+ try{
+  for(let k=0;k<50&&!(window.claude&&window.claude.use);k++)await new Promise(r=>setTimeout(r,100));
+  if(!window.claude||!window.claude.use)return;
+  const db=await window.claude.use("db");const user=await window.claude.use("user");
+  if(!db||!user)return;const uid=await user.id();if(!uid)return;
+  dbRef=db.doc("data/users/"+uid+"/progresso");
+  let first=true;const to=setTimeout(()=>{if(first)$("save").textContent="Não foi possível acessar sua conta agora; usando este navegador."},10000);
+  dbRef.onSnapshot(snap=>{
+   if(snap.metadata.hasPendingWrites)return;
+   if(!snap.metadata.fromCache){clearTimeout(to)}
+   if(snap.exists){status=clean((snap.data()||{}).status);saveLocal();if(first){cur=firstOpenDay()}render();$("save").textContent="Progresso salvo na sua conta."}
+   else if(first&&!snap.metadata.fromCache){$("save").textContent=local?"Progresso salvo neste navegador.":"Seu progresso será salvo na sua conta quando você marcar algo.";if(local)save()}
+   if(!snap.metadata.fromCache)first=false;
+  },()=>{clearTimeout(to);dbRef=null;$("save").textContent="Progresso salvo neste navegador."});
+ }catch(e){dbRef=null}
+})();
+}
+</script>
+</body>
+</html>
